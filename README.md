@@ -262,7 +262,7 @@ This project is an honest research/educational prototype, not a production-ready
 ## 12. Author
 
 **Na Ime Izat Allah Mahamadou Lawali**
-Master 2 SSI (Sécurité des Systèmes d'Information) — NOVATECH Niger, 2026
+Master 2 SSI (Sécurité des Systèmes d'Information) 2026
 
 ---
 
