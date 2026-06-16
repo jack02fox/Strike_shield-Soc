@@ -142,14 +142,20 @@ All custom rules live in `local_rules.xml` on the Wazuh manager and extend the d
 
 ---
 
-## 5. Component Roles in the Pipeline
+## 5. Pipeline Steps (How an Alert Becomes a Block)
 
-- **Suricata / Zeek** sit on the network span and generate signature alerts (Suricata) and rich connection/DNS/HTTP metadata (Zeek).
-- **Wazuh** ingests Suricata alerts, host logs (auth, syslog, Sysmon, etc.) and Zeek metadata, applies the custom rules above, and raises alerts at the appropriate severity level.
-- High-severity alerts (rule IDs **5712**, **5720**, **86601**, plus the custom rules above) trigger a **Shuffle webhook**.
-- **Shuffle** orchestrates the response workflow: it queries **MISP** to enrich the source IP / indicator with reputation and context.
-- The enriched alert is pushed to **DFIR-IRIS**, which automatically opens an incident case for analyst review and audit trail.
-- In parallel, Shuffle calls **`block_webhook.py`**, which executes the active response (firewall block or host isolation) — closing the loop without waiting for an analyst.
+The full sequence from detection to containment, as visible in the Shuffle pipeline screenshots:
+
+| Step | Component | What happens |
+|------|-----------|-------------|
+| 1 | **Suricata / Zeek / Wazuh** | Detection layer generates alert; Wazuh rule matches (e.g. rule 100002 SSH brute force) |
+| 2 | **Webhook 1 (Shuffle)** | Wazuh fires an HTTP POST to the Shuffle webhook (`port 5001`); this is the bridge between SIEM and SOAR — the pipeline entry point |
+| 3 | **Dedup Check** | Shuffle queries a deduplication endpoint to check if this alert was already processed; returns `"status": "duplicate"` + a count if seen before (e.g. count: 8 during a sustained attack) |
+| 4 | **MISP 1** | Shuffle calls MISP (`post_restsearch_events`) to look up the source IP / indicators; enriches the alert with threat intelligence context |
+| 5 | **IRIS Strike shield** | Enriched alert is pushed to DFIR-IRIS (`/alerts/add`); IRIS creates an alert record automatically (`"status": "success"`) |
+| 6 | **Block IP Action** | Shuffle POSTs to the block endpoint (`port 9999`); the attacker IP is firewall-blocked unless it appears on the whitelist (see Section 9) |
+
+> The pipeline was measured completing in **8 seconds** end-to-end (webhook received `09:08:36` → finished `09:08:44`), as shown in the Shuffle execution screenshot.
 
 ---
 
@@ -234,6 +240,12 @@ Containment is fully automated through two scripts invoked by Shuffle workflows:
 
 Both actions are logged back into **DFIR-IRIS** as part of the incident timeline, providing a full audit trail from detection to containment.
 
+### Known behavior — IP Whitelist
+
+The block endpoint returns `HTTP 422` with `"status": "ignored"` and `"reason": "Whitelisted IP"` when the source IP matches an entry in the internal whitelist. This is intentional: it prevents the SOC VM itself (`192.168.100.12`), management hosts, and known-safe IPs from being accidentally blocked during testing.
+
+> In the lab, this means a brute-force originating from a whitelisted address will generate a full alert, IRIS case, and pipeline execution — but the final block step will be skipped. This is visible in the `active_response.png` screenshot where the block_ip_action returns 422 for a test run from a whitelisted source.
+
 ---
 
 ## 10. Research Hypotheses
@@ -252,7 +264,7 @@ This project is an honest research/educational prototype, not a production-ready
 
 - **Lab environment only.** All metrics were measured on a single KVM-hosted VM with a controlled attacker and a small number of targets; results will not directly generalize to production network scale or noise levels.
 - **High raw false-positive rate.** Before tuning/filtering, the raw alert stream exhibited a **93.9% false-positive rate**. The metrics above reflect the *filtered* pipeline (custom rules + Shuffle triage), not raw Wazuh/Suricata output.
-- **No alert deduplication.** Repeated/duplicate alerts for the same incident are not yet merged before reaching Shuffle/IRIS, which can inflate case counts during sustained attacks.
+- **Partial alert deduplication only.** A Dedup Check step exists in the Shuffle pipeline and correctly identifies repeated alerts (returning `"status": "duplicate"` with a running count). However, it does not yet gate the downstream steps — IRIS cases and block actions are still triggered for every alert, even duplicates. During a sustained SSH brute force, this produces a high volume of individual IRIS alerts for the same incident (visible in the `iris_case.png` screenshot showing 1,871+ alert records).
 - **Limited Kill Chain coverage.** Weaponization and "Actions on Objectives" stages are not currently instrumented (2/8 stages uncovered).
 - **Single-node deployment.** Wazuh indexer/manager/dashboard run as a single node — no high availability or horizontal scaling has been validated.
 - **Manual MISP feed curation.** Threat intelligence enrichment relies on indicators present in the local MISP instance; no automated external feed subscription is configured by default.
