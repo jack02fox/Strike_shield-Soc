@@ -192,44 +192,36 @@ All custom rules live in `local_rules.xml` on the Wazuh manager and extend the d
 
 ## 8. Quick Start
 
+> ⚠️ This is a research lab deployment.
+> A one-command installer is planned for v2.0.
+
 ### Prerequisites
-- Ubuntu Server 22.04 LTS (or compatible) with at least 16 GB RAM and 100 GB disk
-- Docker Engine 20.10+ and `docker-compose` (v1 CLI)
-- Passwordless `sudo` for the deployment user
-- Suricata and Zeek installed natively (not containerized)
-- At least 24% free disk space (startup scripts abort above 90% usage, warn above 75%)
+- Ubuntu Server 22.04
+- Docker + Docker Compose
+- Minimum 8GB RAM, 4 vCPU
 
-### Deployment
-
-```bash
-# Clone the repository
-git clone https://github.com/jack02fox/Strike_shield-Soc.git
-cd Strike_shield-Soc
-
-# Bring up the full stack (Wazuh, MISP, Shuffle, IRIS)
-bash strike_up.sh
-
-# Verify all containers are running
-sudo docker ps
-
-# Stop the full stack
-bash strike_down.sh
-```
-
-Each component can also be managed individually via its own `docker-compose.yml`:
+### Current Deployment
+Each component is deployed independently:
 
 ```bash
-cd wazuh-docker/single-node   && sudo docker-compose up -d
-cd misp-docker                 && sudo docker-compose up -d
-cd /opt/shuffle                && sudo docker-compose up -d
-cd /opt/iris-web                && sudo docker-compose up -d
+# 1. Wazuh (SIEM)
+cd wazuh-docker/single-node
+sudo docker compose up -d
+
+# 2. MISP (Threat Intelligence)
+cd misp-docker
+sudo docker compose up -d
+
+# 3. Shuffle (SOAR)
+# Follow official Shuffle docs
+
+# 4. DFIR-IRIS (Incident Management)
+# Follow official IRIS docs
 ```
 
-After editing `local_rules.xml` or `wazuh_manager.conf`, restart only the manager:
+After deployment, configure integrations following the documentation in /docs.
 
-```bash
-cd wazuh-docker/single-node && sudo docker-compose restart wazuh.manager
-```
+> 📌 One-command deployment (install.sh) is in active development.
 
 ---
 
