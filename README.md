@@ -259,13 +259,32 @@ This project is an honest research/educational prototype, not a production-ready
 
 ---
 
-## 12. Author
+## 12. Screenshots
+
+### Wazuh — Rule 100002 Triggered (SSH Brute Force, 1,576 hits)
+![Wazuh Dashboard](docs/screenshots/wazuh_dashboard.png)
+
+### Shuffle — Alert Pipeline Execution (FINISHED in 8s, triggered by webhook)
+![Shuffle Pipeline](docs/screenshots/shuffle_pipeline.png)
+
+### DFIR-IRIS — Automated Case Creation (SSH Brute Force T1110)
+![IRIS Case](docs/screenshots/iris_case.png)
+
+### Active Response — Block IP Action via Shuffle
+![Active Response](docs/screenshots/active_response.png)
+
+### SOAR Enrichment — Dedup Check + MISP IOC Lookup
+![Host Isolation](docs/screenshots/host_isolation.png)
+
+---
+
+## 14. Author
 
 **Na Ime Izat Allah Mahamadou Lawali**
 Master 2 SSI (Sécurité des Systèmes d'Information) 2026
 
 ---
 
-## License
+## 15. License
 
 This project is licensed under the **MIT License**.
