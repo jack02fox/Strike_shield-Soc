@@ -87,13 +87,13 @@ It integrates network IDS, host-based SIEM, network metadata analysis, threat in
 
 | Component | Role | Version |
 |-----------|------|---------|
-| **Wazuh** | SIEM — log collection, correlation, alerting, active response trigger | 4.x (manager / indexer / dashboard, single-node) |
-| **Suricata** | Network IDS — signature-based detection of scans, exploits, malware traffic | 6.x / 7.x (native) |
-| **Zeek** | Network traffic analysis — DNS, HTTP and connection-level metadata | 5.x / 6.x (native) |
-| **MISP** | Threat intelligence platform — IOC storage, sharing and enrichment | 2.4.x |
-| **Shuffle** | SOAR — webhook-driven workflow automation and orchestration | latest (Docker) |
-| **DFIR-IRIS** | Incident response case management and evidence tracking | 2.x |
-| **Docker / docker-compose** | Container orchestration for the entire SOC stack (v1 CLI) | Docker 20.10+ / docker-compose 1.29+ |
+| **Wazuh** | SIEM — log collection, correlation, alerting, active response trigger | v4.14.5-rc1 (manager / indexer / dashboard, single-node) |
+| **Suricata** | Network IDS — signature-based detection of scans, exploits, malware traffic | 6.0.4 (native) |
+| **Zeek** | Network traffic analysis — DNS, HTTP and connection-level metadata | 8.0.8 (native, installed at `/opt/zeek`) |
+| **MISP** | Threat intelligence platform — IOC storage, sharing and enrichment | v2.5.37 |
+| **Shuffle** | SOAR — webhook-driven workflow automation and orchestration | latest (ghcr.io/shuffle/shuffle-backend, pulled 2026-06-10) |
+| **DFIR-IRIS** | Incident response case management and evidence tracking | v2.4.29 |
+| **Docker / docker-compose** | Container orchestration for the entire SOC stack | Docker 29.1.3 / Docker Compose v2.26.1 |
 | **Ubuntu Server** | Host operating system for the SOC VM | 22.04.5 LTS |
 
 ---
