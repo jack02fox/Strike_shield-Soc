@@ -87,7 +87,7 @@ It integrates network IDS, host-based SIEM, network metadata analysis, threat in
 
 | Component | Role | Version |
 |-----------|------|---------|
-| **Wazuh** | SIEM — log collection, correlation, alerting, active response trigger | v4.14.5-rc1 (manager / indexer / dashboard, single-node) |
+| **Wazuh** | SIEM — log collection, correlation, alerting, active response trigger | v4.14.5-rc1 (release candidate — stable v4.14.5 available, manager / indexer / dashboard, single-node) |
 | **Suricata** | Network IDS — signature-based detection of scans, exploits, malware traffic | 6.0.4 (native) |
 | **Zeek** | Network traffic analysis — DNS, HTTP and connection-level metadata | 8.0.8 (native, installed at `/opt/zeek`) |
 | **MISP** | Threat intelligence platform — IOC storage, sharing and enrichment | v2.5.37 |
