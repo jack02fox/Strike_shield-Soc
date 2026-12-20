@@ -1,0 +1,43 @@
+<group name="local,syslog,sshd,">
+
+  <rule id="100001" level="7">
+    <decoded_as>json</decoded_as>
+    <field name="integration">suricata</field>
+    <field name="alert.signature_id">^86601$</field>
+    <description>Strike_Shield: Network Scanning Detected (MITRE T1046)</description>
+    <mitre><id>T1046</id></mitre>
+  </rule>
+
+   <rule id="100002" level="9" frequency="5" timeframe="60">
+    <if_matched_sid>5760</if_matched_sid>
+    <same_source_ip />
+    <description>Strike_Shield: SSH Brute Force Detected (MITRE T1110)</description>
+    <mitre><id>T1110</id></mitre>
+</rule>
+
+  <rule id="100003" level="12">
+    <if_sid>184666</if_sid>
+    <field name="win.eventdata.image">update2.exe</field>
+    <description>Strike_Shield: Malicious Payload Execution (MITRE T1204.002)</description>
+    <mitre><id>T1204.002</id></mitre>
+  </rule>
+
+  <rule id="100050" level="3">
+    <decoded_as>json</decoded_as>
+    <field name="location">/opt/zeek/logs/current/dns.log</field>
+    <description>Zeek: DNS Query Recorded</description>
+  </rule>
+
+  <rule id="100051" level="3">
+    <decoded_as>json</decoded_as>
+    <field name="location">/opt/zeek/logs/current/http.log</field>
+    <description>Zeek: HTTP Traffic Recorded</description>
+  </rule>
+
+  <rule id="100052" level="3">
+    <decoded_as>json</decoded_as>
+    <field name="location">/opt/zeek/logs/current/conn.log</field>
+    <description>Zeek: Network Connection Recorded</description>
+  </rule>
+
+</group>
