@@ -12,12 +12,12 @@ Last update: **2026-12-20**.
 
 The full chain works end to end on the SOC VM and survives a reboot.
 
-Last end-to-end test (synthetic SSH brute-force alert sent to the Shuffle webhook, 2026-12-20 12:50 UTC):
-`Dedup_Check → MISP → IRIS case → block_ip_action`. Every step returned HTTP 200 and the run took **6 s**.
+Last end-to-end test (**real** SSH brute force from the laptop against the VM, after the Ubuntu 24.04 upgrade, 2026-12-20 17:02 UTC):
+Wazuh rule 100002 → Shuffle → `Dedup_Check` (`new`) → MISP → IRIS case → `block_ip_action` (`422 Whitelisted IP`, expected: the laptop is whitelisted). Total pipeline **6.5 s** (metrics collector).
 
 | Layer | Component | Where | Port(s) | State |
 |---|---|---|---|---|
-| Network IDS | Suricata 6.0.4 | host (systemd `suricata`) | — | running, `eve.json` read by the Wazuh agent |
+| Network IDS | Suricata 7.0.3 | host (systemd `suricata`) | — | running, `eve.json` read by the Wazuh agent |
 | Network behaviour | Zeek 8.0.10 | host (`/opt/zeek`, systemd `zeek`) | — | running, `conn/dns/http.log` read by the Wazuh agent |
 | SIEM / HIDS | Wazuh 4.14.5 single-node | Docker, `/opt/wazuh-docker/single-node` | 443 (dashboard), 55000 (API), 1514/1515 (agents) | running, 1 agent (`009 strike`) |
 | Threat intel | MISP | Docker, `/opt/misp-docker` | 8443 | running |
@@ -29,7 +29,7 @@ Last end-to-end test (synthetic SSH brute-force alert sent to the Shuffle webhoo
 | AI triage | Neo 0.8.0 (`strikeshield-neo` master `1efc209`) | Docker `neo-service` | 4000 | running, verdict written to the portal |
 | Portal | `strikeshield-mssp-console` main `e3a581f`, one tenant | Docker `strikeshield-mssp-console` (+ `-tls`, `strikeshield-mysql`) | 3444 (HTTPS) | running |
 
-Host: Ubuntu Server 22.04.5 LTS, kernel 5.15.0-208, Docker 29.1.3, 4 vCPU, ~10 GB RAM, 79 GB disk (71 % used, 22 GB free).
+Host: Ubuntu Server **24.04.5 LTS** (upgraded 2026-12-20), kernel 6.8.0-155, Docker 29.1.3, Docker Compose v2.26.1 (`/usr/local/bin/docker-compose`), Python 3.12, 4 vCPU, ~10 GB RAM, 79 GB disk (71 % used, 22 GB free).
 Exact image digests: [`deploy/IMAGE_VERSIONS.txt`](deploy/IMAGE_VERSIONS.txt).
 
 ---
@@ -71,6 +71,8 @@ Exact image digests: [`deploy/IMAGE_VERSIONS.txt`](deploy/IMAGE_VERSIONS.txt).
 
 ## 3. Known limitations and things to keep in mind
 
+- **Wazuh rule 100001 (network scan) can never fire.** It matches Suricata `alert.signature_id` 86601, but no Suricata rule has that SID (86601 is the *Wazuh* rule id for generic Suricata alerts). The scanning scenario of H1 needs a real rule (for example `if_sid 86601` plus an ET SCAN match) before the evaluation.
+- **The workflow reads the attacker IP from `data.srcip`** (sshd/syslog format). Fixed 2026-12-20: before that, real alerts sent an empty IP to dedup and block; the synthetic tests had hidden it. Suricata alerts put the IP in `data.src_ip`: add a fallback before the Suricata scenarios.
 - **Test rows in the metrics.** The 6 rows dated 2026-12-20 in `metrics/pipeline_metrics.jsonl` are synthetic tests (IPs `203.0.113.x`, empty alert fields, fake `t0`). Exclude them (list in `metrics/EXCLUDED_TEST_RUNS.txt`).
 - **Clock skew.** `network_transmission` is negative in ~12 % of the rows: `t0` (Wazuh) and `t2` (Shuffle) come from different clocks. Fix before the H2 campaign (see Phase 2).
 - **Shuffle processing dominates T2.** Median 4.4–8 s per run, because each Shuffle app runs in a freshly started container. Moving the block earlier is necessary but may not be enough for < 5 s.
@@ -143,9 +145,18 @@ Chapters follow the fiche: context and state of the art; architecture; implement
 
 ---
 
-## 5. Why not Ubuntu 24.04 before the defense
+## 5. Ubuntu 24.04 upgrade (done 2026-12-20)
 
-22.04 is supported until April 2027. The upgrade would change Suricata (6 → 7, new config format), Python (3.10 → 3.12) for the host services, and the `docker-compose` v1 package used by every script, on the machine that produces the thesis measurements. The risk of losing days is high and the benefit for the thesis is zero. Upgrade after the defense, on a snapshot, or rebuild on 24.04 from this repository.
+I first advised against it; the owner chose to upgrade now (22.04 support ends April 2027, and the measurements had not started yet). How it was done:
+
+1. Snapshot of the VM on the laptop, VM shut down: `virsh snapshot-revert ubuntu22.04 pre-ubuntu2404-20261220` brings back the 22.04 state.
+2. Stack stopped, `do-release-upgrade` non-interactive in `tmux` (log `/root/upgrade-2404.log`, exit 0). Download 1.9 GB, install 14 min.
+3. Result: Suricata 6.0.4 → 7.0.3 (same `suricata.yaml`, 49,819 rules loaded, 0 failed; two harmless warnings: eve `ikev2` renamed `ike`, decoder event `udp.hlen_invalid` gone), Python 3.10 → 3.12 (host services unchanged and working), Zeek 8.0.10 kept, Wazuh agent 4.14.5 kept, Docker 29.1.3, compose v2 standalone unchanged.
+4. Reboot, `~/strike_up.sh`: 21/21 containers, all web services up, real end-to-end test passed.
+
+Left to do: re-enable the Zeek repository for noble (the upgrade disabled the 22.04 OBS entry) so Zeek keeps getting updates. `postfix` fails at boot because it was never configured (no `main.cf`): harmless, configure it with task 1.5 (e-mail notification) or remove it.
+
+**Wazuh 5.0** (released 2026-12-15) was assessed and **not** started (owner's decision: ask first). It is a new stack, not an in-place upgrade: custom XML rules and decoders must be rewritten (Sigma-like rules, YAML decoders), `wazuh-integratord` is removed so the Shuffle integration needs a replacement forwarder, about 8 GB RAM for the single-node stack, and 4.14 agents reconnect without re-enrolling.
 
 ---
 
