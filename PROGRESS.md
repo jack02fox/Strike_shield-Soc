@@ -18,7 +18,7 @@ Wazuh rule 100002 → Shuffle → `Dedup_Check` (`new`) → MISP → IRIS case �
 | Layer | Component | Where | Port(s) | State |
 |---|---|---|---|---|
 | Network IDS | Suricata 7.0.3 | host (systemd `suricata`) | — | running, `eve.json` read by the Wazuh agent |
-| Network behaviour | Zeek 8.0.10 | host (`/opt/zeek`, systemd `zeek`) | — | running, `conn/dns/http.log` read by the Wazuh agent |
+| Network behaviour | Zeek 9.0.2 | host (`/opt/zeek`, systemd `zeek`) | — | running, `conn/dns/http.log` read by the Wazuh agent |
 | SIEM / HIDS | Wazuh 4.14.5 single-node | Docker, `/opt/wazuh-docker/single-node` | 443 (dashboard), 55000 (API), 1514/1515 (agents) | running, 1 agent (`009 strike`) |
 | Threat intel | MISP | Docker, `/opt/misp-docker` | 8443 | running |
 | Case management | DFIR-IRIS | Docker, `/opt/iris-web` | 9443 | running |
@@ -29,7 +29,7 @@ Wazuh rule 100002 → Shuffle → `Dedup_Check` (`new`) → MISP → IRIS case �
 | AI triage | Neo 0.8.0 (`strikeshield-neo` master `1efc209`) | Docker `neo-service` | 4000 | running, verdict written to the portal |
 | Portal | `strikeshield-mssp-console` main `e3a581f`, one tenant | Docker `strikeshield-mssp-console` (+ `-tls`, `strikeshield-mysql`) | 3444 (HTTPS) | running |
 
-Host: Ubuntu Server **24.04.5 LTS** (upgraded 2026-12-20), kernel 6.8.0-155, Docker 29.1.3, Docker Compose v2.26.1 (`/usr/local/bin/docker-compose`), Python 3.12, 4 vCPU, ~10 GB RAM, 79 GB disk (71 % used, 22 GB free).
+Host: Ubuntu Server **24.04.5 LTS** (upgraded 2026-12-20), kernel 6.8.0-155, Docker 29.1.3, Docker Compose v2.26.1 (`/usr/local/bin/docker-compose`), Python 3.12, 4 vCPU, **16 GB RAM, 130 GB disk (43 % used, 70 GB free)**.
 Exact image digests: [`deploy/IMAGE_VERSIONS.txt`](deploy/IMAGE_VERSIONS.txt).
 
 ---
@@ -154,7 +154,7 @@ I first advised against it; the owner chose to upgrade now (22.04 support ends A
 3. Result: Suricata 6.0.4 → 7.0.3 (same `suricata.yaml`, 49,819 rules loaded, 0 failed; two harmless warnings: eve `ikev2` renamed `ike`, decoder event `udp.hlen_invalid` gone), Python 3.10 → 3.12 (host services unchanged and working), Zeek 8.0.10 kept, Wazuh agent 4.14.5 kept, Docker 29.1.3, compose v2 standalone unchanged.
 4. Reboot, `~/strike_up.sh`: 21/21 containers, all web services up, real end-to-end test passed.
 
-Left to do: re-enable the Zeek repository for noble (the upgrade disabled the 22.04 OBS entry) so Zeek keeps getting updates. `postfix` fails at boot because it was never configured (no `main.cf`): harmless, configure it with task 1.5 (e-mail notification) or remove it.
+Follow-up the same evening: Zeek repository re-enabled for noble (expired OBS key renewed), Zeek 8.0.10 → 9.0.2 (config backup `~/backups/zeek-etc-share-site_8.0.10.tgz`, JSON logs unchanged and still read by Wazuh); `postfix` (never configured) disabled, re-enable it with task 1.5 (e-mail notification); VM resized to 16 GB RAM and 130 GB disk (partition grown online). The 22.04 snapshot was deleted on the owner's request; **there is currently no snapshot**, the owner will take one.
 
 **Wazuh 5.0** (released 2026-12-15) was assessed and **not** started (owner's decision: ask first). It is a new stack, not an in-place upgrade: custom XML rules and decoders must be rewritten (Sigma-like rules, YAML decoders), `wazuh-integratord` is removed so the Shuffle integration needs a replacement forwarder, about 8 GB RAM for the single-node stack, and 4.14 agents reconnect without re-enrolling.
 
