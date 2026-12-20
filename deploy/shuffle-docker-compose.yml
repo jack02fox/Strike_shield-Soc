@@ -16,6 +16,7 @@ services:
     environment:
       - SHUFFLE_APP_HOTLOAD_FOLDER=/shuffle-apps
       - SHUFFLE_FILE_LOCATION=/shuffle-files
+      - SHUFFLE_SKIP_OPENSEARCH_INDEX_INIT=true   # 2026-12-20: startup index init re-adds -000001 and rolls over after 90d, which breaks get-by-id on the aliases
 
     restart: unless-stopped
   shuffle-frontend:
@@ -46,8 +47,10 @@ services:
       - ORG_ID=Shuffle
       - BASE_URL=http://${OUTER_HOSTNAME}:5001
       - DOCKER_API_VERSION=1.40
-      #- SHUFFLE_SWARM_CONFIG=run   # leave off unless the host is a Docker Swarm manager, or workers never start
-      - CLEANUP=false
+      #- SHUFFLE_SWARM_CONFIG=run   # disabled 2026-12-20: node is not a swarm manager, workers never started
+      - CLEANUP=true   # 2026-12-20: remove app/worker containers after each run
+      - SHUFFLE_SKIP_PIPELINES=true   # 2026-12-20: no Tenzir node (unused, ~360 MB RAM)
+      - SHUFFLE_PIPELINE_ENABLED=false
       - SHUFFLE_WORKER_IMAGE=ghcr.io/shuffle/shuffle-worker:latest
     env_file: .env
     restart: unless-stopped
