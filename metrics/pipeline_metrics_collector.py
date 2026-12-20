@@ -30,7 +30,7 @@ from datetime import datetime, timezone
 SECRETS_FILE = "/root/strikeshield-secrets.env"
 BASE = "http://localhost:5001/api/v1"
 WORKFLOW_ID = "609e733e-2b5c-4834-bf39-b44d47ab26f6"
-METRICS_DIR = "/home/strike/strikeshield-commercial/metrics"
+METRICS_DIR = "/home/strike/Project/metrics"
 LEDGER = os.path.join(METRICS_DIR, "pipeline_metrics.jsonl")
 ARRAY = os.path.join(METRICS_DIR, "pipeline_metrics.json")
 OWNER = "strike"
