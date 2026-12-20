@@ -23,7 +23,7 @@ AUTO_UNBLOCK_DELAY = 90
 # Critical infrastructure whitelist
 CRITICAL_WHITELIST = [
     "127.0.0.1",
-    "192.168.100.1"   
+    "192.168.100.1",
     "192.168.100.12",
     "192.168.100.13",
     "192.168.100.14",

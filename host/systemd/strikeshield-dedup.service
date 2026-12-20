@@ -7,7 +7,7 @@ ExecStart=/usr/bin/python3 /usr/local/bin/dedup_service.py
 Restart=always
 RestartSec=5
 User=root
-Environment="STRIKESHIELD_API_KEY=CHANGE_ME"
+EnvironmentFile=/etc/strikeshield/webhook.env
 
 [Install]
 WantedBy=multi-user.target

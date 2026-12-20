@@ -186,7 +186,7 @@ The full sequence from detection to containment, as visible in the Shuffle pipel
 
 ## 9. Active response
 
-- **`block_webhook.py`** (port 9999) receives the attacker IP from Shuffle, checks it against an allow-list (`CRITICAL_WHITELIST`) and inserts an `iptables` DROP rule, removed automatically after a delay. Requests must carry the `X-API-Key` header; set `STRIKESHIELD_API_KEY` in the systemd unit and never keep the default value.
+- **`block_webhook.py`** (port 9999) receives the attacker IP from Shuffle, checks it against an allow-list (`CRITICAL_WHITELIST`) and inserts an `iptables` DROP rule, removed automatically after a delay. Requests must carry the `X-API-Key` header; put `STRIKESHIELD_API_KEY=<random>` in `/etc/strikeshield/webhook.env` (mode 600, read by both systemd units) and never keep the default value.
 - **`dedup_service.py`** (port 9998) tells the workflow whether an alert was already processed.
 - **Host isolation** (planned): only for managed endpoints, only after an allow-list check **and** human validation in the portal.
 
@@ -223,7 +223,7 @@ Allow-listed IPs return `HTTP 422` (`"reason": "Whitelisted IP"`): the alert and
 2. Clone the upstream projects into `/opt` (`wazuh-docker`, `misp-docker`, `iris-web`, `Shuffle`) and copy the matching compose file from `deploy/`.
 3. Create a `.env` next to each compose file from `deploy/.env.example`.
 4. Copy `wazuh/local_rules.xml` into the Wazuh manager and restart it.
-5. Install `host/*.py` into `/usr/local/bin` and `host/systemd/*.service` into `/etc/systemd/system`, set `STRIKESHIELD_API_KEY`, then `systemctl enable --now strikeshield strikeshield-dedup`.
+5. Install `host/*.py` into `/usr/local/bin` and `host/systemd/*.service` into `/etc/systemd/system`, create `/etc/strikeshield/webhook.env` with `STRIKESHIELD_API_KEY=$(openssl rand -hex 24)` (mode 600), then `systemctl enable --now strikeshield strikeshield-dedup`.
 6. Import `configs/shuffle/shuffle_workflow.template.json` into Shuffle, replace `__HOST_IP__`, the webhook ID and the API-key header, and point the Wazuh `shuffle` integration at the webhook.
 7. Start everything with `scripts/strike_up.sh`.
 
