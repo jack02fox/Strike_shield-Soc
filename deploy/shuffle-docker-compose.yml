@@ -46,7 +46,7 @@ services:
       - ORG_ID=Shuffle
       - BASE_URL=http://${OUTER_HOSTNAME}:5001
       - DOCKER_API_VERSION=1.40
-      - SHUFFLE_SWARM_CONFIG=run
+      #- SHUFFLE_SWARM_CONFIG=run   # leave off unless the host is a Docker Swarm manager, or workers never start
       - CLEANUP=false
       - SHUFFLE_WORKER_IMAGE=ghcr.io/shuffle/shuffle-worker:latest
     env_file: .env
