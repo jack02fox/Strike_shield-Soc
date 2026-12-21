@@ -4,7 +4,7 @@ Tracker for the **SOC stack** (this repository) and for the thesis as a whole.
 Thesis reference: PFE fiche v4, *"Strike Shield : SOC open-source augmenté par l'IA pour les PME"* (Master 2 SSI).
 The two other repositories keep their own detailed trackers: `strikeshield-neo/PROGRESS.md` (AI agent) and `strikeshield-mssp-console/docs/PROGRESS.md` (portal).
 
-Last update: **2026-12-20**.
+Last update: **2026-12-21**.
 
 ---
 
@@ -93,7 +93,9 @@ Each phase ends with something measurable. Phases 1 and 3 can run in parallel.
 ### Phase 0 — Environment ready ✅ (2026-12-20)
 - [x] Stack deployed, repaired, cleaned, versioned, survives a reboot.
 - [ ] Merge `sync/vm-2026-12-20` into `main` (owner).
-- [ ] Take a fresh VM snapshot now that the stack is clean (owner, `virsh snapshot-create-as ubuntu22.04 clean-2026-12-20`).
+- [x] Ubuntu 24.04.5 upgrade, Zeek 9.0.2, VM resized to 16 GB RAM / 130 GB disk (2026-12-20).
+- [ ] Take a VM snapshot: **there is none right now** (owner, VM off: `virsh snapshot-create-as ubuntu22.04 clean-2404-<date>`).
+- [ ] Wazuh 4.14.5 → 5.0.0 migration (started 2026-12-21, see section 7).
 - [ ] Pin the Docker image digests (`deploy/IMAGE_VERSIONS.txt`).
 
 ### Phase 1 — Complete the stack to match the fiche
@@ -171,3 +173,21 @@ Follow-up the same evening: Zeek repository re-enabled for noble (expired OBS ke
 | Neo deploy | `~/Project/neo/deploy/neo-run.sh` (tests → build → replace → verify) |
 | Portal deploy | `~/Project/mssp/deploy/console-run.sh` |
 | Hydra end-to-end test (June) | `~/thesis_metrics_20260608.txt` |
+
+---
+
+## 7. Wazuh 5.0 migration (in progress, started 2026-12-21)
+
+Decided by the owner on 2026-12-21. Step-by-step guide (Claude Doc): https://claude.ai/artifact/QVtfa2uUsCxWmtABZKs28N
+
+- [x] 5.0 assessed (2026-12-20): new stack, not an in-place upgrade; 4.x XML rules and decoders not loaded; `wazuh-integratord` removed; ~8 GB RAM; 4.14 agents reconnect without re-enrolling.
+- [x] Repository cloned: `/opt/wazuh5/wazuh-docker` (tag `v5.0.0`), 4.14 untouched and still running.
+- [ ] Images `wazuh/wazuh-{indexer,manager,dashboard}:5.0.0` downloading (resumable loop inside `tmux`, session `wazuh5`).
+- [ ] Certificates and credentials (5.0 ships without passwords; store them in `Strike_Base/private/`).
+- [ ] VM snapshot, then switch-over: stop 4.14 (never `down -v`), export agent identities, start 5.0 with manager ports closed, import, reopen ports.
+- [ ] `strike_up.sh` / `strike_down.sh` pointed at `/opt/wazuh5/wazuh-docker/single-node`; Neo/portal Wazuh API user is now `wazuh-internal-client`.
+- [ ] Shuffle forwarder to replace `wazuh-integratord` (without it, no alert reaches Shuffle: H2 is blocked).
+- [ ] Rules rewritten in the 5.0 format: 100001 (scan, fix its SID), 100002 (SSH brute force), 100003 (payload), Zeek 100050–100052; check Suricata and Zeek decoding.
+- [ ] Real end-to-end test (SSH brute force), then wipe 4.14 (`down -v`, remove images).
+
+Until the forwarder and the rules are done, **the pipeline is down after the switch-over**: do the switch-over only when the rebuild can follow the same day.
