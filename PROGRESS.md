@@ -95,7 +95,7 @@ Each phase ends with something measurable. Phases 1 and 3 can run in parallel.
 - [ ] Merge `sync/vm-2026-12-20` into `main` (owner).
 - [x] Ubuntu 24.04.5 upgrade, Zeek 9.0.2, VM resized to 16 GB RAM / 130 GB disk (2026-12-20).
 - [ ] Take a VM snapshot: **there is none right now** (owner, VM off: `virsh snapshot-create-as ubuntu22.04 clean-2404-<date>`).
-- [ ] Wazuh 4.14.5 → 5.0.0 migration (started 2026-12-21, see section 7).
+- [x] Wazuh 5.0.0 assessed and measured (2026-12-21): the thesis stays on 4.14.5, see section 7.
 - [ ] Pin the Docker image digests (`deploy/IMAGE_VERSIONS.txt`).
 
 ### Phase 1 — Complete the stack to match the fiche
@@ -158,7 +158,7 @@ I first advised against it; the owner chose to upgrade now (22.04 support ends A
 
 Follow-up the same evening: Zeek repository re-enabled for noble (expired OBS key renewed), Zeek 8.0.10 → 9.0.2 (config backup `~/backups/zeek-etc-share-site_8.0.10.tgz`, JSON logs unchanged and still read by Wazuh); `postfix` (never configured) disabled, re-enable it with task 1.5 (e-mail notification); VM resized to 16 GB RAM and 130 GB disk (partition grown online). The 22.04 snapshot was deleted on the owner's request; **there is currently no snapshot**, the owner will take one.
 
-**Wazuh 5.0** (released 2026-12-15) was assessed and **not** started (owner's decision: ask first). It is a new stack, not an in-place upgrade: custom XML rules and decoders must be rewritten (Sigma-like rules, YAML decoders), `wazuh-integratord` is removed so the Shuffle integration needs a replacement forwarder, about 8 GB RAM for the single-node stack, and 4.14 agents reconnect without re-enrolling.
+**Wazuh 5.0** (released 2026-12-15) was assessed on 2026-12-20 and measured on 2026-12-21; it was **not** adopted (see section 7). It is a new stack, not an in-place upgrade: custom XML rules and decoders must be rewritten (Sigma-like rules, YAML decoders), `wazuh-integratord` is removed so the Shuffle integration needs a replacement forwarder, about 8 GB RAM for the single-node stack, and 4.14 agents reconnect without re-enrolling.
 
 ---
 
@@ -176,18 +176,13 @@ Follow-up the same evening: Zeek repository re-enabled for noble (expired OBS ke
 
 ---
 
-## 7. Wazuh 5.0 migration (in progress, started 2026-12-21)
+## 7. Wazuh 5.0: measured, not adopted (2026-12-21)
 
-Decided by the owner on 2026-12-21. Step-by-step guide (Claude Doc): https://claude.ai/artifact/QVtfa2uUsCxWmtABZKs28N
+**Decision: the thesis stays on Wazuh 4.14.5.** The switch-over to 5.0 was not done.
 
-- [x] 5.0 assessed (2026-12-20): new stack, not an in-place upgrade; 4.x XML rules and decoders not loaded; `wazuh-integratord` removed; ~8 GB RAM; 4.14 agents reconnect without re-enrolling.
-- [x] Repository cloned: `/opt/wazuh5/wazuh-docker` (tag `v5.0.0`), 4.14 untouched and still running.
-- [ ] Images `wazuh/wazuh-{indexer,manager,dashboard}:5.0.0` downloading (resumable loop inside `tmux`, session `wazuh5`).
-- [ ] Certificates and credentials (5.0 ships without passwords; store them in `Strike_Base/private/`).
-- [ ] VM snapshot, then switch-over: stop 4.14 (never `down -v`), export agent identities, start 5.0 with manager ports closed, import, reopen ports.
-- [ ] `strike_up.sh` / `strike_down.sh` pointed at `/opt/wazuh5/wazuh-docker/single-node`; Neo/portal Wazuh API user is now `wazuh-internal-client`.
-- [ ] Shuffle forwarder to replace `wazuh-integratord` (without it, no alert reaches Shuffle: H2 is blocked).
-- [ ] Rules rewritten in the 5.0 format: 100001 (scan, fix its SID), 100002 (SSH brute force), 100003 (payload), Zeek 100050–100052; check Suricata and Zeek decoding.
-- [ ] Real end-to-end test (SSH brute force), then wipe 4.14 (`down -v`, remove images).
+- Measured on the VM, 5 SSH trials: first 5.0 finding after 30, 45, 71, 85 and 95 s (median about 71 s), against about 1 s on 4.14.5.
+- 5.0 detects in batches and has no `wazuh-integratord`, so the Shuffle chain and the 5 s target (H2) cannot work as built.
+- 5.0 is kept installed and stopped in `/opt/wazuh5/wazuh-docker` (nothing deleted), for a later comparison and the discussion chapter.
+- Related upstream report: https://github.com/wazuh/wazuh-indexer-alerting/issues/178
 
-Until the forwarder and the rules are done, **the pipeline is down after the switch-over**: do the switch-over only when the rebuild can follow the same day.
+Guide written before the decision: https://claude.ai/artifact/QVtfa2uUsCxWmtABZKs28N
