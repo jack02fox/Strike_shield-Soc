@@ -1,0 +1,8 @@
+# Synthetic test executions (2026-12-20, key rotation and clean-up checks). Exclude them from every analysis.
+# Their alert fields are empty and t0 is a hand-written timestamp.
+d00fd6e1-a825-4c7a-988b-2df32f61eea3
+6b8ef1fc-1b66-4aa0-9d86-b3d480b576c9
+48070eec-f910-4ff5-8597-555c708efbed
+62746ac9-c666-4126-84eb-d9d8585afc65
+66a4a22d-fa42-418e-b3f1-c8dc1ea00835
+2518919b-bcbe-494a-bee4-c4efa479cb35

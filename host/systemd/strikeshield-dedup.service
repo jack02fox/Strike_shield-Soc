@@ -1,0 +1,13 @@
+[Unit]
+Description=StrikeShield Deduplication Service
+After=network.target
+
+[Service]
+ExecStart=/usr/bin/python3 /usr/local/bin/dedup_service.py
+Restart=always
+RestartSec=5
+User=root
+EnvironmentFile=/etc/strikeshield/webhook.env
+
+[Install]
+WantedBy=multi-user.target
