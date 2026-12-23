@@ -1,7 +1,9 @@
 # H1 scoring rules
 
 Accepted by the author on 2026-12-23 (09:24 UTC), before any counted H1 run.
-Practice tries of the port scan and SSH password guessing had already been made; they do not count.
+Already existing on that date: practice runs of the port scan and SSH password guessing
+(they do not count), and two trial Zeek notice rules (port scan, SSH guessing) that the
+real test will not use: it starts from Zeek's official scripts.
 
 ## Question (H1)
 
