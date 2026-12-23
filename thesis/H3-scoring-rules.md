@@ -44,3 +44,9 @@ MISP = malicious", and does it reduce triage time compared with a person?
 
 - Which run and which F1 score is used when the 5 answers differ.
 - The exact statistical test (proposed: paired bootstrap on the F1 difference).
+
+## Added on 2026-12-23 (14:11 UTC), before any H3 alert was collected
+
+- When no gate rule recognises an alert, or it is investigated only because of its level,
+  the AI may mark it "looks normal" if it is at least 0.8 confident. It still goes to an
+  analyst and nothing is closed or blocked. In scoring, "looks normal" counts as normal.
