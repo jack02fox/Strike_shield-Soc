@@ -1,0 +1,35 @@
+# H1 frozen configuration, 2026-12-23
+# SHA-256 of each file in its live location on the SOC VM
+# and on the Wazuh manager container. Tag: h1-v1.
+
+## Suricata
+4496b4ff480df7a9db99045e6472596a4ef77ff43b0d89f085957574af5afb6e  /etc/suricata/suricata.yaml
+22b7058ff5d77f9d7a738f0c23c656a718b5f22bbf6c148d9a1421e18a8913b6  /var/lib/suricata/rules/local.rules
+dbeb7708a22a60af0c36a5c850eab6986bf5e3951ac72e555b7bb961b21e8cde  /var/lib/suricata/rules/suricata.rules
+
+## Zeek
+1ecbae4ec5bb83a1862f7662de48efda8273e536ea9cbb4b707842d2df3d2fe2  /opt/zeek/share/zeek/site/local.zeek
+8558e8d2484372a5c2614cbb7c32aab3eaa41d60bce33b0098ee0271b65d0f5e  /opt/zeek/share/zeek/site/strikeshield.zeek
+e04c6b0a15ab2bad23cd7e1db314a6713f65f3a1006f9a16fa2414a9ce4cd3fd  /opt/zeek/share/zeek/site/strikeshield-tuned.zeek
+24435bdd91349704db9cca488b8163178dc9af773d24bd0db551429661742649  /opt/zeek/share/zeek/site/strikeshield-scan.zeek
+de9dcd83ce34fed20e5f946843c152450434600011f9f999f988d90ff25ef1b1  /opt/zeek/share/zeek/site/strikeshield-dns.zeek
+
+## Wazuh manager (inside single-node-wazuh.manager-1)
+555850512088f8edbca5da2850bbd6f9dd67f68bd04cbb113b0c94269f39232a  /var/ossec/etc/ossec.conf
+794989c1c698db4a2253b5cc6c2a9477f05a58d2d86c2883f8c41c8aa76f5aa2  /var/ossec/etc/rules/local_rules.xml
+7401e82327de055533ec53b124cc539bc65de63f7b90962bb76044222cb248e0  /var/ossec/etc/shared/default/agent.conf
+
+## Wazuh agent on the victim (read by the user with sudo on the victim)
+5b9bd7729a77243b305f85696216406ce8fcb63bf34360015d5302326f359ad2  /var/ossec/etc/ossec.conf
+bca6c53e879dd8cbf7f568a916be7f4e182b664812c1550b0f3a8c9a5467a9cc  /etc/audit/rules.d/strikeshield.rules
+
+## Automatic rule updates
+# Suricata: suricata-update is installed (1.3.0-2) but no systemd timer and no cron job runs it on this VM.
+#           Nothing to disable; state recorded for the freeze.
+# Wazuh:    ruleset auto-update is not configured in /var/ossec/etc/ossec.conf (no <update_check> block).
+#           Nothing to disable; state recorded for the freeze.
+# Zeek:     no zkg cron or timer on this VM. Nothing to disable.
+
+## Stock configuration kept next to the tuned one
+# SOC VM: ~/backups/h1-week1-20261223/ holds the stock snapshots (suricata.yaml, local.zeek,
+# strikeshield.zeek, ossec.conf, local_rules.xml, agent.conf and the pre-attack-4 and pre-scan copies).
