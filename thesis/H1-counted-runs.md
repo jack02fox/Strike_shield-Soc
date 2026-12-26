@@ -96,3 +96,30 @@ Rerunning this script reproduces both recorded draws: `['bash -x /tmp/script.sh'
 ## Open points before the first counted run
 
 - 24 h normal-traffic run for the false-alarm count (user to pick the day; pause blocking if the user agrees).
+
+## Added 2026-12-26 14:03 UTC, before counted run 1
+
+These fill in details the plan left open. The rules, versions, tools, sizes, rates and pass
+marks are unchanged, and no listed alarm is added or changed.
+
+- **24 h normal-traffic run:** starts after the counted attack runs, with the same frozen
+  configuration (`metrics/h1-frozen.sha256`).
+- **Lab web server (attack 8, versions A and B):** nginx on the laptop, ports 80 and 443,
+  self-signed certificate (30 days), called from the victim so the traffic crosses the
+  mirror. Version B's `wget` runs with `--no-check-certificate`; its user agent is the
+  default.
+- **Version 8C:** the victim's own web server, front page, over plain HTTP, called from the
+  laptop. The same target attack 3 already uses; nothing in the plan requires a different one.
+- **Resolver (attack 9):** the lab network's own DNS (the laptop's libvirt `dnsmasq`), the
+  same one used at practice. Domains: `lab1.h1test` (9A), `lab2.h1test` (9B), `lab3.h1test`
+  (9C). These names do not exist, so "no such name" answers are expected and do not affect
+  scoring; the alarms being tested are on query volume, not on a resolved address.
+- **Lists not already fixed by the plan**, drawn with these seeds (sizes and rates
+  unchanged from the published table): 2A `H1-attack2A-pw-2026-12-26` (52 of 61 common
+  passwords), 2B `H1-attack2B-pairs-2026-12-26` (59 pairs), 2C `H1-attack2C-pw-2026-12-26`
+  (17); 9A `H1-attack9A-names-2026-12-26` (77), 9B `H1-attack9B-names-2026-12-26` (110), 9C
+  `H1-attack9C-names-2026-12-26` (122). 3A's 34 SQLi inputs are set by hand (12 UNION, 11
+  boolean, 11 time-based), no seed.
+- **Since the lock:** the portal and Neo were updated and MISP threat feeds were loaded.
+  None of them feeds Suricata, Zeek or Wazuh detection. The frozen hashes were rechecked on
+  2026-12-26 and all 13 match, including the victim's two files.
