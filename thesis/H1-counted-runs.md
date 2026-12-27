@@ -123,3 +123,15 @@ marks are unchanged, and no listed alarm is added or changed.
 - **Since the lock:** the portal and Neo were updated and MISP threat feeds were loaded.
   None of them feeds Suricata, Zeek or Wazuh detection. The frozen hashes were rechecked on
   2026-12-26 and all 13 match, including the victim's two files.
+
+## Added 2026-12-27 UTC, before the victim-side counted runs (4, 6, 7, 8, 9)
+
+Fills in one detail the plan left open. The rules, versions, tools, sizes, rates and pass
+marks are unchanged, and no listed alarm is added or changed.
+
+- **Attack 4, version B's source:** the plan names the method ("curl piped to bash") but not
+  where the piped script comes from. It is fetched from the same lab web server attack 8
+  already uses (`http://192.168.100.1/h1/payload4b.sh`), so the traffic crosses the mirror
+  like every other counted version. The script is piped straight into `bash`'s standard
+  input and never written to disk, matching the published rule-matching note for B ("bash
+  reads from stdin, no script argument").
