@@ -7,10 +7,13 @@ the union vs. each tool alone, over 24 hours of normal activity
 The project owner has said yes to both pausing auto-block for this run and
 to publishing this note before the run starts (2026-12-31).
 
-**Update, 2026-12-31 (before 14:00 UTC, before the run starts):** the
-planned start moves to **15:00 Africa/Niamey (14:00 UTC)** — one hour
-earlier than first planned below — because the project owner was free
-earlier than expected. Nothing else in this note changes.
+**Update, 2026-12-31 (before the run starts):** the project owner was free
+earlier than expected and the team was in place sooner, so the start moved
+twice: first to 15:00 Africa/Niamey (14:00 UTC), then to **as soon as the
+pre-start checks pass, from 13:00 UTC today** — the run starts whenever that
+actually is, and lasts 24 hours from the actual start recorded in the run
+log, not from any of these planned times. Nothing else in this note
+changes.
 
 ## Plan
 
