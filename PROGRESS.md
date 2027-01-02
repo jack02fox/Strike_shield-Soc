@@ -4,7 +4,54 @@ Tracker for the **SOC stack** (this repository) and for the thesis as a whole.
 Thesis reference: PFE fiche v4, *"Strike Shield : SOC open-source augmenté par l'IA pour les PME"* (Master 2 SSI).
 The two other repositories keep their own detailed trackers: `strikeshield-neo/PROGRESS.md` (AI agent) and `strikeshield-mssp-console/docs/PROGRESS.md` (portal).
 
-Last update: **2026-12-21**.
+Last update: **2027-01-02**.
+
+---
+
+## Where we are: 2 January 2027 (evening)
+
+Read this part first. The numbered sections below are the record of 20 and 21 December and are kept as they were.
+
+### The three hypotheses
+
+| | Result | State |
+|---|---|---|
+| **H1** detection with three tools | 24 attack runs (26 and 27 Dec): together 4 of 8 attacks caught, Suricata 3, Zeek 3, Wazuh 2. McNemar p = 0.5 / 1.0 / 1.0. 24 h of normal activity (31 Dec to 1 Jan): 2 false alarm blocks, far under the limit | **Done. Not confirmed**: "improvement observed, not confirmed" |
+| **H2** block in under 5 s | 40 of 40 blocked, 36 of 40 under 5 s (38 needed), median 4.41 s (22 Dec) | **Done. Not confirmed** |
+| **H3** Neo's triage | 3 practices done on 2 Jan, settings chosen. The 120 final alerts are not done | **Not measured yet** |
+
+### H3 practices of 2 January (40 alerts each: 20 attack, 20 normal)
+
+First of 5 answers scored. F1 is the score; 0.667 is what "send everything to a person" gives.
+
+| Practice | What was different | Qwen | DeepSeek |
+|---|---|---|---|
+| 1 | Neo as installed, sure limit 80% | 0.667 | 0.667 |
+| 2 | Neo also sees the commands typed just before the alert, same names on both sides, limit 60% | 0.690 | 0.714 |
+| 3 | Every person logs in separately and types with pauses | **0.727** (60%) | 0.704 (70%) |
+
+- **Chosen by the rule published before practice 3: Qwen (`qwen/qwen4-35b-a3b`), limit 60%.** On practice 3 it missed 0 of 20 attacks and cleared 5 of 20 normal alerts. Over all 5 answers: 1 of 100 attack answers missed, 26 of 100 normal answers cleared.
+- These are practice scores, used to choose the settings. They are **not** an H3 result. The gain is small.
+- The MISP rule scores 0 in the practices because MISP knew none of the practice attackers.
+- Dated notes, published before the alerts: `thesis/H3-practice-note.md`, its addition, `H3-practice-2-note.md`, `H3-practice-3-note.md` (repository Strike_shield-Soc, up to commit `5ecd87f`).
+- The three practices cost less than 1 dollar in AI fees (read by the owner, exact amount still to note).
+
+### What runs on the server (installed 1 January)
+
+- Neo `master` a713715 with DeepSeek, limit 80%, and 7 extra checks on. Portal `main` 4c59912. 
+- The H3 choice (Qwen, 60%) is only in the test kit. The installed Neo was not changed.
+
+### Built, not merged, not installed
+
+- Neo PR 21: H3 practice kit, commands before an alert, sure limit as a setting (886 tests pass).
+- Portal PR 23: incident report for a client. Portal PR 24: demo mode with a made-up attack. Portal PR 21: night reminder and response times.
+
+### Next
+
+1. Prepare the 120 final alerts, planned for Sunday 3 January: about 3 times the activities, MISP loaded with public feeds and half of the attack indicators, Qwen on one fixed host, a run without history, the trick-the-AI runs.
+2. Find two people, not the owner, for the timed triage.
+3. Publish the dated freeze note before the first final alert (needs the owner's yes).
+4. Then: installs that wait, cost chapter, writing.
 
 ---
 
